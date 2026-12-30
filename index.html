@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Office Gym Lobby</title>
+  <style>
+    :root {
+      --bg: #fff8eb;
+      --card: #ffffff;
+      --ink: #2b2620;
+      --muted: #786f64;
+      --accent: #ff6b35;
+      --accent-dark: #d94e1f;
+      --mint: #16a34a;
+      --mint-bg: #dcfce7;
+      --border: #f0e4d0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 18px 16px 40px;
+      background: radial-gradient(circle at top right, #ffe8c8, var(--bg) 55%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 420px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 16px; }
+    .badge {
+      display: inline-block;
+      background: #ffe0b5;
+      color: #9a4a00;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 0 var(--border);
+    }
+    .hud { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .hud-count { font-size: 44px; font-weight: 900; line-height: 1; color: var(--accent); }
+    .hud-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--mint-bg);
+      color: var(--mint);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--mint);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+    label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-weight: 600;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      background: #fffcf7;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    .opt-in {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .opt-in input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 5px 0 var(--accent-dark);
+      cursor: pointer;
+    }
+    .btn-primary.is-in { background: #ef4444; box-shadow: 0 5px 0 #b91c1c; }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .toast { margin-top: 10px; text-align: center; font-size: 13px; font-weight: 800; min-height: 18px; color: var(--mint); }
+    .roster-title { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin: 0 0 10px; }
+    .player {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #fff9f0;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 8px;
+    }
+    .player-name { font-weight: 800; font-size: 14px; }
+    .player-meta { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .xp-tag { background: #fef3c7; color: #b45309; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; }
+    .empty { font-size: 13px; color: var(--muted); text-align: center; padding: 12px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="badge">Office Gym Arena</div>
+      <h1>Gym Lobby</h1>
+      <p class="subtitle">Tap in to train, tap out when you’re done</p>
+    </div>
+
+    <div class="card">
+      <div class="hud">
+        <div>
+          <div class="hud-label">Players Inside</div>
+          <div class="hud-count" id="totalCount">–</div>
+        </div>
+        <div class="live-pill"><span class="dot"></span> LIVE</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label for="playerName">Your Name / Nickname</label>
+      <input type="text" id="playerName" placeholder="e.g. Aina, Bryant..." autocomplete="name" />
+
+      <label class="opt-in">
+        <input type="checkbox" id="showName" checked />
+        Show my name in the live lobby
+      </label>
+
+      <button class="btn-primary" id="actionBtn" onclick="handleToggle()">LOADING...</button>
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <div class="card">
+      <div class="roster-title">Currently Training</div>
+      <div id="roster"><div class="empty">Loading lobby...</div></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxgFtJA3ZrQenX-0tSFuRBflNhYh8YmoVtnj1UtOcaisj0A-EfbdA16mHIkx7yhuz6zJA/exec";
+
+    const nameInput = document.getElementById("playerName");
+    const showNameInput = document.getElementById("showName");
+    const actionBtn = document.getElementById("actionBtn");
+    const toast = document.getElementById("toast");
+
+    let currentStates = {};
+
+    nameInput.value = localStorage.getItem("gym_player_name") || "";
+    const savedShow = localStorage.getItem("gym_show_name");
+    showNameInput.checked = savedShow === null ? true : savedShow === "true";
+
+    nameInput.addEventListener("input", () => {
+      localStorage.setItem("gym_player_name", nameInput.value);
+      updateButtonLabel();
+    });
+    showNameInput.addEventListener("change", () => {
+      localStorage.setItem("gym_show_name", showNameInput.checked);
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function updateButtonLabel() {
+      const name = nameInput.value.trim();
+      const isIn = name && currentStates[name] === "IN";
+      if (isIn) {
+        actionBtn.textContent = "CHECK OUT (END SESSION)";
+        actionBtn.classList.add("is-in");
+      } else {
+        actionBtn.textContent = "CHECK IN (START SESSION)";
+        actionBtn.classList.remove("is-in");
+      }
+    }
+
+    function renderStatus(data) {
+      currentStates = data.userStates || {};
+      document.getElementById("totalCount").textContent = data.totalIn ?? 0;
+
+      const roster = document.getElementById("roster");
+      let html = "";
+
+      if (data.visiblePlayers && data.visiblePlayers.length > 0) {
+        html += data.visiblePlayers.map(p => {
+          const timeStr = new Date(p.since).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          return `
+            <div class="player">
+              <div>
+                <div class="player-name">${escapeHtml(p.user)}</div>
+                <div class="player-meta">Since ${timeStr}</div>
+              </div>
+              <div class="xp-tag">${p.monthlyVisits}x this month</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (data.anonCount > 0) {
+        html += `<div class="player-meta" style="text-align:center; padding-top:4px;">+ ${data.anonCount} incognito player${data.anonCount > 1 ? "s" : ""}</div>`;
+      }
+
+      if (!html) html = `<div class="empty">Empty gym right now—be the first player in!</div>`;
+      roster.innerHTML = html;
+      updateButtonLabel();
+    }
+
+    async function refresh() {
+      const sep = API_URL.includes("?") ? "&" : "?";
+      const res = await fetch(`${API_URL}${sep}view=api`, { cache: "no-store" });
+      if (!res.ok) throw new Error("Failed to load live lobby");
+      const data = await res.json();
+      renderStatus(data);
+    }
+
+    async function handleToggle() {
+      const user = nameInput.value.trim();
+      if (!user) {
+        toast.style.color = "#ef4444";
+        toast.textContent = "Enter your name first!";
+        nameInput.focus();
+        return;
+      }
+
+      const wasIn = currentStates[user] === "IN";
+      actionBtn.disabled = true;
+      toast.style.color = "#786f64";
+      toast.textContent = "Saving...";
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ user, showName: showNameInput.checked }),
+        });
+
+        // Brief pause so the Sheet row appends before re-fetching
+        await new Promise(r => setTimeout(r, 900));
+        await refresh();
+
+        const nowIn = currentStates[user] === "IN";
+        toast.style.color = "#16a34a";
+        toast.textContent = nowIn !== wasIn
+          ? (nowIn ? "Checked in! Have a great workout!" : "Checked out! Nice session!")
+          : "Updated (or debounced within 60s).";
+      } catch (err) {
+        toast.style.color = "#ef4444";
+        toast.textContent = err.message || "Could not reach backend.";
+      } finally {
+        actionBtn.disabled = false;
+        setTimeout(() => { toast.textContent = ""; }, 4000);
+      }
+    }
+
+    refresh().catch(err => {
+      toast.style.color = "#ef4444";
+      toast.textContent = err.message || "Failed to load lobby.";
+    });
+    setInterval(() => refresh().catch(() => {}), 15000);
+  </script>
+</body>
+</html>
